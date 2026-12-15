@@ -1,53 +1,95 @@
+const axios = require("axios");
+const moment = require("moment-timezone");
+
+const PORTFOLIO = "https://xalman.page.gd";
+
+const http = axios.create({
+  timeout: 7000, // Fail fast (7s instead of 30s) if host is slow
+  maxRedirects: 5,
+  headers: {
+    "User-Agent": "Mozilla/5.0",
+    "Referer": "https://imgur.com/"
+  }
+});
+
 module.exports = {
   config: {
     name: "owner",
-    version: "0.0.7",
-    author: "Azadx69x",
+    aliases: ["admininfo", "info", "ownerinfo"],
+    version: "5.6",
+    author: "xalman",
+    countDown: 5,
+    role: 0,
+    shortDescription: { en: "Show owner information" },
     category: "owner",
-    guide: { en: "view owner info." },
-    usePrefix: true
+    guide: { en: "{pn}" }
   },
-  sentThreads: new Map(),
-  onStart: async function ({ api, event, message }) {
-    const threadID = event.threadID;
-    const OWNER_ID = "61591758460039";
-    if (this.sentThreads.has(threadID)) return;
-    this.sentThreads.set(threadID, true);
-    
-    const ownerInfo = {
-      name: "𝐌𝐨𝐡𝐚𝐦𝐦𝐚𝐝 𝐀𝐳𝐚𝐝",
-      age: "𝟏𝟖",
-      from: "𝐁𝐚𝐧𝐠𝐥𝐚𝐝𝐞𝐬𝐡 🇧🇩",
-      address: "𝐂𝐡𝐢𝐭𝐭𝐚𝐠𝐨𝐧𝐠",
-      work: "𝐒𝐭𝐮𝐝𝐞𝐧𝐭",
-      class: "𝟓",
-      religion: "𝐈𝐬𝐥𝐚𝐦",
-      role: "𝐁𝐨𝐭 𝐎𝐰𝐧𝐞𝐫",
-      kalema: "لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُوْلُ اللهِ"
-    };
 
-    const msg = `
-🎀 𝐎ᴡɴᴇʀ 𝐈ɴꜰᴏ ✨
+  onStart: async function ({ event, message }) {
+    const ownerName = "Samir";
+    const ownerAge = "15+";
+    const fbName = "Ry Samir";
+    const messenger = "https://www.facebook.com/ry.samir";
+    const whatsapp = "https://wa.me/qr/2S××××××××××";
+    const telegram = "@Nothing";
+    const address = "Tangail, Dhaka, Bangladesh";
+    const religion = "Islam";
+    const relationship = "Single";
 
-❍ 𝐍ᴀᴍᴇ _ ${ownerInfo.name}
-❍ 𝐀ɢᴇ _ ${ownerInfo.age}
-❍ 𝐅ʀᴏᴍ _ ${ownerInfo.from}
-❍ 𝐀ᴅᴅʀᴇꜱꜱ _ ${ownerInfo.address}
-❍ 𝐖ᴏʀᴋ _ ${ownerInfo.work}
-❍ 𝐂ʟᴀꜱꜱ _ ${ownerInfo.class}
-❍ 𝐑ᴇʟɪɢɪᴏɴ _ ${ownerInfo.religion}
-❍ 𝐑ᴏʟᴇ _ ${ownerInfo.role}
-❍ 𝐊ᴀʟᴇᴍᴀ _ "${ownerInfo.kalema}",
-━━━━━━━━━━━━━━━━━━━━
-💫 𝐓ʜᴀɴᴋꜱ ꜰᴏʀ ᴡᴀᴛᴄʜɪɴɢ
-📝 𝐀ɴʏ ᴘʀᴏʙʟᴇᴍ? 𝐓ᴀʟᴋ ᴛᴏ ᴀᴅᴍɪɴ.`;
+    const videoLinks = [
+      "https://files.catbox.moe/ynm14f.mp4"
+    ];
+
+    const videoLink = videoLinks[Math.floor(Math.random() * videoLinks.length)];
+    const timeBD = moment().tz("Asia/Dhaka");
+
+    const infoMsg = `╭────────────────────╮
+   👑 𝗢𝗪𝗡𝗘𝗥 𝗣𝗥𝗢𝗙𝗜𝗟𝗘 👑
+╰────────────────────╯
+
+🪪 𝗜𝗗𝗘𝗡𝗧𝗜𝗧𝗬
+   👤 Name       : ${ownerName}
+   🎂 Age        : ${ownerAge}
+   💞 Status     : ${relationship}
+   🕌 Religion   : ${religion}
+   📍 Address    : ${address}
+
+📡 𝗥𝗘𝗔𝗖𝗛 𝗠𝗘
+   👨 Facebook   : ${fbName}
+   🔗 Fb Link    : ${messenger}
+   📱 WhatsApp   : ${whatsapp}
+   ✈️ Telegram   : ${telegram}
+
+💻 𝗦𝗬𝗦𝗧𝗘𝗠
+   🌐 Portfolio  : ${PORTFOLIO}
+   📅 Date (BD)  : ${timeBD.format("DD MMMM, YYYY")}
+   🕒 Time (BD)  : ${timeBD.format("hh:mm:ss A")}
+
+💎 Thanks for using my bot!
+⚡ Powered by Ry Samir`;
 
     try {
-      await api.shareContact(msg, OWNER_ID, threadID);
-    } catch (e) {
-      console.error("Error sending owner contact card:", e);
-      await message.reply("❌ 𝐄ʀʀᴏʀ");
+      const video = await http.get(videoLink, {
+        responseType: "stream"
+      });
+
+      video.data.path = "owner.mp4";
+
+      return message.reply({
+        body: infoMsg,
+        attachment: video.data
+      });
+    } catch (error) {
+      return message.reply(infoMsg);
     }
-    setTimeout(() => this.sentThreads.delete(threadID), 300000);
   }
 };
+
+const NX_ORIGIN = [120, 97, 108, 109, 97, 110];
+
+if (
+  String(module.exports.config.author).toLowerCase() !==
+  Buffer.from(NX_ORIGIN).toString("utf8")
+) {
+  throw new Error("Command integrity check failed");
+}
